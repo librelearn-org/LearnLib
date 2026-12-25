@@ -87,6 +87,18 @@ export const fsrsSchema = {
       NL: "Doelkans om een kaart te onthouden bij de volgende geplande herhaling (0.7 tot 0.99)",
     },
   },
+  floorElapsedDays: {
+    type: "boolean",
+    default: true,
+    label: {
+      EN: "Floor Elapsed Days",
+      NL: "Verstreken dagen afronden",
+    },
+    description: {
+      EN: "Round elapsed time down to whole days when computing retrievability. Disable to use fractional days, allowing same-day reviews to affect stability.",
+      NL: "Rond verstreken tijd af naar hele dagen bij het berekenen van ophaalbaarheid. Uitzetten gebruikt fracties van dagen, zodat herhalingen op dezelfde dag stabiliteit beïnvloeden.",
+    },
+  },
 } as const;
 
 export type FsrsConfig = InferConfig<typeof fsrsSchema>;
@@ -126,10 +138,13 @@ export class FsrsMethod implements LearningMethod<typeof fsrsSchema> {
       const previousS: number = metadata.stability ?? metadata.stabielheid;
       const previousD: number = metadata.difficulty ?? metadata.moeilijkheid;
       const lastDate = card.lastReviewed ?? now;
-      const elapsedDays = Math.max(
+      const rawElapsedDays = Math.max(
         0,
-        Math.floor((now.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24))
+        (now.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24)
       );
+      const elapsedDays = this.config.floorElapsedDays ?? true
+        ? Math.floor(rawElapsedDays)
+        : rawElapsedDays;
 
       const r = calculateRetrievability(elapsedDays, previousS);
       nextS = calculateStability(previousD, previousS, r, g);

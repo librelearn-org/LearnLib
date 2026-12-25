@@ -90,6 +90,7 @@ const session = new Learnlib({
 | Option | Type | Default | Range / Step | Description |
 |---|---|---|---|---|
 | `targetRecall` | `number` | `0.9` | `0.7` – `0.99` (step `0.01`) | Target retention probability at the next scheduled review |
+| `floorElapsedDays` | `boolean` | `true` | — | Round elapsed time down to whole days when computing retrievability; set to `false` to use fractional days so same-day reviews affect stability |
 
 ```typescript
 import { Learnlib } from "@siemsiem/learnlib";
